@@ -24,13 +24,15 @@ block of 2 LEDs.
 | Blue marker, 2 LEDs | The week under way, with 0 to 3 days of it left |
 | Only 2 blue LEDs, top left | The deadline has passed |
 
-The display is redrawn every 10 seconds.
+The display is meant to be redrawn every 10 seconds. Refreshing the LEDs slows down
+the Arduino's own timer, so it really takes about 28 seconds in the original and
+20 seconds in the reconstruction (measured in a simulator).
 
 ## Hardware
 
 - **Board:** DFRobot Bluno V1.8 (ATmega328P, Arduino Uno compatible, with Bluetooth LE)
-- **Display:** two chained 8×8 RGB LED panels driven over SPI
-- **Clock:** DS1307 real-time clock on I2C
+- **Display:** two DFRobot 8×8 RGB LED Matrix V1.2 panels ([DFR0202](https://wiki.dfrobot.com/dfr0202)), side by side on a home-made shield
+- **Clock:** DS1307 real-time clock on I2C, on a small board with a battery
 
 | Signal | Pin |
 | --- | --- |
@@ -40,7 +42,7 @@ The display is redrawn every 10 seconds.
 | DS1307 SDA / SCL | A4 / A5 |
 
 The pins and the clock type were deduced from the compiled code, not checked
-against the wiring. The exact panel model is unknown. For each row, the program
+against the wiring. For each row, the program
 sends blue, green and red bytes for the second panel, then for the first, then
 one byte selecting the row.
 
@@ -91,10 +93,13 @@ written directly in the sketch.
 Both programs were run in an AVR simulator ([avr8js](https://github.com/wokwi/avr8js))
 with a simulated DS1307, in 10 cases: dates before and after the deadline, a
 clock that had lost its time, a date change while running, and serial commands.
-LED colours, clock contents and serial replies were identical in all of them.
+LED colours, clock contents and serial replies were identical in all of them. The
+date-change case was run again for 45 seconds, long enough for both to redraw.
 
-Known difference: the reconstruction refreshes the panels about 40% faster, so
-the brightness may differ slightly. It has not been run on the real device.
+Known differences: the reconstruction refreshes the panels about 40% faster, so
+the brightness may differ slightly, and it redraws more often. In both, commands sent
+at full speed are often missed, because refreshing the LEDs blocks reception; the
+serial tests sent them slowly. It has not been run on the real device.
 
 ## Files
 
